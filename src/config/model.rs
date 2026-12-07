@@ -262,6 +262,22 @@ pub struct TerminalConfig {
     pub kitty_graphics: Option<bool>,
 }
 
+impl TerminalConfig {
+    pub(crate) fn diagnostics(&self) -> Vec<String> {
+        let shell = self.default_shell.trim();
+        if !shell.is_empty()
+            && !shell.starts_with('~')
+            && (shell.contains('/') || shell.contains('\\'))
+            && !std::path::Path::new(shell).is_file()
+        {
+            return vec![format!(
+                "terminal.default_shell path {shell} does not exist"
+            )];
+        }
+        Vec::new()
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(default)]
 pub struct SessionConfig {
