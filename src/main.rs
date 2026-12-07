@@ -72,9 +72,10 @@ const DEFAULT_CONFIG: &str = r##"# herdr configuration
 # onboarding = true
 
 [theme]
-# Built-in themes: catppuccin, terminal, tokyo-night, dracula, nord,
-#                  gruvbox, one-dark, solarized, kanagawa, rose-pine,
-#                  vesper
+# Built-in themes: catppuccin, catppuccin-latte, terminal, tokyo-night,
+#                  tokyo-night-day, dracula, nord, gruvbox, gruvbox-light,
+#                  one-dark, one-light, solarized, solarized-light, monokai,
+#                  kanagawa, kanagawa-lotus, rose-pine, rose-pine-dawn, vesper
 # name = "catppuccin"
 
 # Follow host terminal light/dark appearance and switch Herdr UI themes.
@@ -885,5 +886,13 @@ mod tests {
             args_as_utf8(args).unwrap_err(),
             "argument 2 is not valid UTF-8"
         );
+    }
+
+
+    #[test]
+    fn default_config_lists_all_builtin_themes() {
+        for theme in crate::config::THEME_NAMES {
+            assert!(DEFAULT_CONFIG.contains(theme));
+        }
     }
 }
