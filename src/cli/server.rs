@@ -50,16 +50,36 @@ fn server_stop(args: &[String]) -> std::io::Result<i32> {
     }
 }
 
+fn server_reload_config_exit_code(response: &serde_json::Value) -> i32 {
+    if response.get("error").is_some() {
+        return 1;
+    }
+    if response
+        .get("result")
+        .and_then(|result| result.get("status"))
+        .and_then(serde_json::Value::as_str)
+        == Some("failed")
+    {
+        return 1;
+    }
+    0
+}
+
 fn server_reload_config(args: &[String]) -> std::io::Result<i32> {
     if !args.is_empty() {
         eprintln!("usage: herdr server reload-config");
         return Ok(2);
     }
 
-    super::print_response(&super::send_request(&Request {
+    let response = super::send_request(&Request {
         id: "cli:server:reload-config".into(),
         method: Method::ServerReloadConfig(EmptyParams::default()),
-    })?)
+    })?;
+    let code = super::print_response(&response)?;
+    if code != 0 {
+        return Ok(code);
+    }
+    Ok(server_reload_config_exit_code(&response))
 }
 
 fn server_agent_manifests(args: &[String]) -> std::io::Result<i32> {
@@ -390,4 +410,14 @@ mod tests {
         assert_eq!(params.expected_protocol, Some(9));
         assert_eq!(params.expected_version.as_deref(), Some("0.6.2"));
     }
+}
+
+#[test]
+fn server_reload_config_exit_code_returns_non_zero_when_failed() {
+    let failed: serde_json::Value = serde_json::from_str(r#"{"result":{"status":"failed"}}"#).unwrap();
+    let applied: serde_json::Value = serde_json::from_str(r#"{"result":{"status":"applied"}}"#).unwrap();
+    let partial: serde_json::Value = serde_json::from_str(r#"{"result":{"status":"partial"}}"#).unwrap();
+    assert_eq!(server_reload_config_exit_code(&failed), 1);
+    assert_eq!(server_reload_config_exit_code(&applied), 0);
+    assert_eq!(server_reload_config_exit_code(&partial), 0);
 }
