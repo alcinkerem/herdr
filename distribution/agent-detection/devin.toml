@@ -13,7 +13,7 @@ visible_blocker = true
 contains = [
   "do you trust the authors of this directory?",
   "with untrusted content.",
-  "yes, trust ",
+  "yes, trust",
 ]
 
 [[rules]]
